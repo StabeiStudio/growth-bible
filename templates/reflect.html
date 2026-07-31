@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>Weekly explain-back</h1>
+<p class="muted">
+  Every Friday: pick one thing you built or read this week and explain it in plain
+  English, no jargon, like you are talking to a shopkeeper. If you cannot, you did
+  not learn it yet. This is the realest measure of progress on this whole app.
+</p>
+
+<section class="card">
+  <form method="post" action="/reflect">
+    <div class="row">
+      <label>Week ending
+        <input type="date" name="week_ending" value="{{ week_ending }}" required>
+      </label>
+      <label class="grow">The concept
+        <input type="text" name="concept" placeholder="e.g. idempotency" required>
+      </label>
+    </div>
+    <label>Explain it in plain English (5 sentences, no jargon)
+      <textarea name="plain_english" rows="5" required
+        placeholder="Idempotency means doing something twice has the same result as doing it once. If a customer's phone loses network and the app sends the payment request again, we must not charge them twice..."></textarea>
+    </label>
+    <label>What stalled me this week
+      <textarea name="what_stalled_me" rows="2"
+        placeholder="Be honest. Patterns show up over weeks."></textarea>
+    </label>
+    <button type="submit">Save reflection</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Past reflections</h2>
+  {% if reflections %}
+    {% for r in reflections %}
+    <div class="project">
+      <div class="project-head">
+        <strong>{{ r.concept }}</strong>
+        <span class="muted">week ending {{ r.week_ending }}</span>
+      </div>
+      <p>{{ r.plain_english }}</p>
+      {% if r.what_stalled_me %}
+        <p class="muted small">Stalled by: {{ r.what_stalled_me }}</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="muted">No reflections yet. First one is due this Friday.</p>
+  {% endif %}
+</section>
+
+{% endblock %}

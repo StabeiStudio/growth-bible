@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>Ladders</h1>
+<p class="muted">
+  Only move a level up when you can point to a shipped project that proves it.
+  Write the proof in the evidence box. No evidence, no level.
+</p>
+
+{% for l in ladders %}
+<section class="card">
+  <h2>{{ l.name }} <span class="tag">Level {{ l.level }} - {{ level_names[l.level] }}</span></h2>
+  <p class="muted small">{{ l.blurb }}</p>
+
+  <span class="pips big">
+    {% for i in range(1, 6) %}<span class="pip {% if i <= l.level %}on{% endif %}"></span>{% endfor %}
+  </span>
+
+  <form method="post" action="/ladders/{{ l.id }}">
+    <div class="row">
+      <label>Level
+        <select name="level">
+          {% for i in range(1, 6) %}
+            <option value="{{ i }}" {% if l.level == i %}selected{% endif %}>
+              {{ i }} - {{ level_names[i] }}
+            </option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="grow">Evidence (which project proves it)
+        <input type="text" name="evidence" value="{{ l.evidence or '' }}"
+               placeholder="e.g. Donation page handles duplicate callbacks - live at ...">
+      </label>
+    </div>
+    <button type="submit" class="small-btn">Save</button>
+  </form>
+  {% if l.updated_on %}<p class="muted small">Last updated {{ l.updated_on }}</p>{% endif %}
+</section>
+{% endfor %}
+
+{% endblock %}

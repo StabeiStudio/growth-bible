@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>Outreach</h1>
+<p class="muted">
+  Goal 3 is money. Money comes from asking. Target: {{ target }} per week,
+  {{ stats.outreach_this_week }} logged so far this week.
+</p>
+
+<section class="card">
+  <h2>Log an outreach</h2>
+  <form method="post" action="/outreach">
+    <div class="row">
+      <label class="grow">Who
+        <input type="text" name="who" placeholder="e.g. Mama Njeri Agrovet, Kiambu" required>
+      </label>
+      <label>Channel
+        <select name="channel">
+          <option>WhatsApp</option>
+          <option>Email</option>
+          <option>LinkedIn</option>
+          <option>In person</option>
+          <option>Phone call</option>
+          <option>Referral</option>
+          <option>Job application</option>
+        </select>
+      </label>
+    </div>
+    <label>What I offered
+      <input type="text" name="pitch" placeholder="e.g. free 1-page stock tracker, then paid version">
+    </label>
+    <button type="submit">Log it</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Pipeline</h2>
+  {% if outreach %}
+  <table>
+    <tr><th>Day</th><th>Who</th><th>Channel</th><th>Offered</th><th>Outcome</th></tr>
+    {% for o in outreach %}
+    <tr>
+      <td class="nowrap">{{ o.day }}</td>
+      <td>{{ o.who }}</td>
+      <td class="muted">{{ o.channel }}</td>
+      <td class="muted small">{{ o.pitch or "" }}</td>
+      <td>
+        <form method="post" action="/outreach/{{ o.id }}" class="inline">
+          <select name="outcome" onchange="this.form.submit()">
+            {% for oc in outcomes %}
+              <option {% if o.outcome == oc %}selected{% endif %}>{{ oc }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">Nobody contacted yet. That is the whole reason there is no money yet.</p>
+  {% endif %}
+</section>
+
+{% endblock %}

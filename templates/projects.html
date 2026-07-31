@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>Projects</h1>
+<p class="muted">
+  Shipped means: live URL + a README a stranger can follow + a writeup.
+  No live URL, no ship. The form will refuse it.
+</p>
+
+<section class="card">
+  <h2>Add a project</h2>
+  <form method="post" action="/projects">
+    <div class="row">
+      <label>Name
+        <input type="text" name="name" placeholder="e.g. Donation page (M-Pesa)" required>
+      </label>
+      <label>Primitive it trains
+        <select name="primitive">
+          {% for p in primitives %}<option>{{ p }}</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    <label>Notes
+      <input type="text" name="notes" placeholder="scope, deadline, what it must do">
+    </label>
+    <button type="submit">Add</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>All projects</h2>
+  {% if projects %}
+    {% for p in projects %}
+    <div class="project">
+      <div class="project-head">
+        <strong>{{ p.name }}</strong>
+        <span class="tag tag-{{ p.status }}">{{ p.status }}</span>
+        <span class="muted">{{ p.primitive }}</span>
+      </div>
+      {% if p.notes %}<p class="muted small">{{ p.notes }}</p>{% endif %}
+      {% if p.shipped_on %}<p class="muted small">Shipped {{ p.shipped_on }}</p>{% endif %}
+      <form method="post" action="/projects/{{ p.id }}">
+        <div class="row">
+          <label>Status
+            <select name="status">
+              {% for s in ["planned", "building", "shipped", "abandoned"] %}
+                <option {% if p.status == s %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>Live URL
+            <input type="url" name="live_url" value="{{ p.live_url or '' }}" placeholder="https://...">
+          </label>
+          <label>Writeup URL
+            <input type="url" name="writeup_url" value="{{ p.writeup_url or '' }}" placeholder="https://...">
+          </label>
+        </div>
+        <button type="submit" class="small-btn">Update</button>
+      </form>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="muted">No projects yet. Add the first one: the donation page.</p>
+  {% endif %}
+</section>
+
+{% endblock %}

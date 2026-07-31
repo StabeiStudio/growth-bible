@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>Daily log</h1>
+<p class="muted">One entry per day. Logging the same day twice just updates it.</p>
+
+<section class="card">
+  <form method="post" action="/log">
+    <div class="row">
+      <label>Day
+        <input type="date" name="day" value="{{ today }}" required>
+      </label>
+      <label>Build hours
+        <input type="number" name="build_hours" step="0.5" min="0" max="16" value="0">
+      </label>
+      <label>Outreach sent
+        <input type="number" name="outreach_count" min="0" max="50" value="0">
+      </label>
+      <label>Energy (1-5)
+        <input type="number" name="energy" min="1" max="5" value="3">
+      </label>
+    </div>
+    <label>What I shipped today
+      <input type="text" name="what_i_shipped" placeholder="e.g. STK push endpoint returns a checkout id" required>
+    </label>
+    <label>What got me stuck (optional)
+      <input type="text" name="got_stuck_on" placeholder="e.g. callback signature verification">
+    </label>
+    <button type="submit">Save entry</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>History</h2>
+  {% if logs %}
+  <table>
+    <tr><th>Day</th><th>Shipped</th><th>Hrs</th><th>Outreach</th><th>Energy</th><th>Stuck on</th></tr>
+    {% for row in logs %}
+    <tr>
+      <td class="nowrap">{{ row.day }}</td>
+      <td>{{ row.what_i_shipped }}</td>
+      <td>{{ row.build_hours }}</td>
+      <td>{{ row.outreach_count }}</td>
+      <td>{{ "*" * row.energy }}</td>
+      <td class="muted">{{ row.got_stuck_on or "" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">Empty. Today is day one.</p>
+  {% endif %}
+</section>
+
+{% endblock %}

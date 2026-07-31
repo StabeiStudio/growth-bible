@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block content %}
+
+{% if not logged_today %}
+  <div class="banner">
+    You have not logged today yet.
+    <a href="/log">Log it now</a> - even "read code, fixed nothing" counts.
+  </div>
+{% endif %}
+
+<h1>Am I actually improving?</h1>
+
+<div class="grid-stats">
+  <div class="stat">
+    <span class="num">{{ stats.streak }}</span>
+    <span class="label">day streak</span>
+    <span class="hint">consistency</span>
+  </div>
+  <div class="stat">
+    <span class="num">{{ stats.shipped }}</span>
+    <span class="label">projects shipped</span>
+    <span class="hint">live URL + writeup</span>
+  </div>
+  <div class="stat">
+    <span class="num">{{ stats.ladder_total }}<span class="of">/{{ stats.ladder_target }}</span></span>
+    <span class="label">ladder points</span>
+    <span class="hint">depth of skill</span>
+  </div>
+  <div class="stat">
+    <span class="num">{{ stats.replies }}</span>
+    <span class="label">replies</span>
+    <span class="hint">{{ stats.wins }} won &middot; {{ stats.total_outreach }} sent</span>
+  </div>
+  <div class="stat">
+    <span class="num">{{ stats.total_hours }}</span>
+    <span class="label">build hours</span>
+    <span class="hint">time on the tools</span>
+  </div>
+  <div class="stat">
+    <span class="num">{{ stats.reflections_done }}</span>
+    <span class="label">explain-backs</span>
+    <span class="hint">proof you understand</span>
+  </div>
+</div>
+
+<section class="card">
+  <h2>This week's outreach</h2>
+  <div class="bar">
+    <div class="bar-fill" style="width: {{ [(stats.outreach_this_week / target * 100)|round(0, 'floor'), 100]|min }}%"></div>
+  </div>
+  <p class="muted">
+    {{ stats.outreach_this_week }} of {{ target }} sent this week.
+    {% if stats.outreach_this_week < target %}
+      Building without selling is a hobby. <a href="/outreach">Send one now.</a>
+    {% else %}
+      Target hit. Good.
+    {% endif %}
+  </p>
+</section>
+
+<section class="card">
+  <h2>Last 28 days</h2>
+  <div class="heat">
+    {% for cell in grid %}
+      <span class="cell {% if cell.done %}on{% endif %}" title="{{ cell.day }}"></span>
+    {% endfor %}
+  </div>
+  <p class="muted">Every filled square is a day you showed up. Gaps are information, not failure.</p>
+</section>
+
+<section class="card">
+  <h2>Ladder progress</h2>
+  <table>
+    <tr><th>Ladder</th><th>Level</th><th>Meaning</th></tr>
+    {% for l in ladders %}
+    <tr>
+      <td>{{ l.name }}</td>
+      <td>
+        <span class="pips">
+          {% for i in range(1, 6) %}<span class="pip {% if i <= l.level %}on{% endif %}"></span>{% endfor %}
+        </span>
+      </td>
+      <td class="muted">{{ level_names[l.level] }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p class="muted">Goal: level 4 on all four by day 90. <a href="/ladders">Update levels</a></p>
+</section>
+
+<section class="card">
+  <h2>Last 7 entries</h2>
+  {% if recent %}
+  <table>
+    <tr><th>Day</th><th>What I shipped</th><th>Hrs</th><th>Energy</th></tr>
+    {% for row in recent %}
+    <tr>
+      <td class="nowrap">{{ row.day }}</td>
+      <td>{{ row.what_i_shipped }}</td>
+      <td>{{ row.build_hours }}</td>
+      <td>{{ "*" * row.energy }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">Nothing logged yet. <a href="/log">Start today.</a></p>
+  {% endif %}
+</section>
+
+{% endblock %}

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Growth Bible</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="centered">
+  <div class="card narrow">
+    <h1>Growth Bible</h1>
+    <p class="muted">90 days. Expert, shipped, paid.</p>
+    <form method="post" action="/login">
+      <label>Password
+        <input type="password" name="password" autofocus required>
+      </label>
+      {% if error %}<p class="error">{{ error }}</p>{% endif %}
+      <button type="submit">Enter</button>
+    </form>
+  </div>
+</body>
+</html>
